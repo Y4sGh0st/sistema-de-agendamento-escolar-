@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Agendamento Escolar</title>
+
+<style>
+:root {
+  --azul: #0d6efd;
+  --azul-claro: #4dabf7;
+  --cinza: #6c757d;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, var(--azul), var(--azul-claro));
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+}
+
+/* CARD PRINCIPAL */
+.app {
+  background: #fff;
+  padding: 25px;
+  border-radius: 20px;
+  width: 360px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  animation: entrada 0.4s ease;
+}
+
+@keyframes entrada {
+  from {opacity: 0; transform: translateY(20px);}
+  to {opacity: 1;}
+}
+
+h2 {
+  text-align: center;
+  color: var(--azul);
+}
+
+/* CAMPOS */
+label {
+  display: block;
+  margin-top: 12px;
+  font-weight: bold;
+}
+
+select {
+  width: 100%;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid #ccc;
+  margin-top: 5px;
+  transition: 0.3s;
+}
+
+select:focus {
+  border-color: var(--azul);
+  box-shadow: 0 0 5px rgba(13,110,253,0.4);
+  outline: none;
+}
+
+/* BOTÕES */
+button {
+  width: 100%;
+  padding: 12px;
+  margin-top: 10px;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.btn-agendar {
+  background: var(--azul);
+  color: white;
+}
+
+.btn-agendar:hover {
+  background: #0b5ed7;
+  transform: scale(1.03);
+}
+
+.btn-cancelar {
+  background: var(--cinza);
+  color: white;
+}
+
+.btn-cancelar:hover {
+  background: #5c636a;
+  transform: scale(1.03);
+}
+
+/* RESULTADO */
+.resultado {
+  margin-top: 15px;
+  font-weight: bold;
+  text-align: center;
+  color: var(--azul);
+  min-height: 40px;
+}
+
+/* HISTÓRICO */
+.historico {
+  margin-top: 15px;
+  background: #eef4ff;
+  padding: 10px;
+  border-radius: 10px;
+  max-height: 140px;
+  overflow-y: auto;
+}
+
+li {
+  font-size: 14px;
+  margin-bottom: 5px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+  <h2>📅 Agendamento Escolar</h2>
+
+  <label>👤 Funcionário</label>
+  <select id="funcionario" onchange="mostrarHorarios()">
+    <option value="">Selecione</option>
+    <option value="joao">Professor João</option>
+    <option value="maria">Diretora Maria</option>
+    <option value="lucas">Coordenador Lucas</option>
+  </select>
+
+  <label>⏰ Horário</label>
+  <select id="horarios"></select>
+
+  <button class="btn-agendar" onclick="agendar()">✔ Agendar</button>
+  <button class="btn-cancelar" onclick="cancelar()">✖ Cancelar</button>
+
+  <div class="resultado" id="resultado"></div>
+
+  <div class="historico">
+    <strong>📜 Histórico:</strong>
+    <ul id="historico"></ul>
+  </div>
+</div>
+
+<script>
+const dados = {
+  joao: ["10:00", "14:00"],
+  maria: ["09:00", "13:00"],
+  lucas: ["11:00", "15:00"]
+};
+
+let atual = null;
+
+// MOSTRAR HORÁRIOS
+function mostrarHorarios() {
+  const funcionario = document.getElementById("funcionario").value;
+  const select = document.getElementById("horarios");
+
+  select.innerHTML = "";
+
+  if (dados[funcionario]) {
+    dados[funcionario].forEach(h => {
+      const option = document.createElement("option");
+      option.value = h;
+      option.text = h;
+      select.add(option);
+    });
+  }
+}
+
+// AGENDAR
+function agendar() {
+  const func = document.getElementById("funcionario");
+  const horario = document.getElementById("horarios");
+
+  if (func.value && horario.value) {
+    const nome = func.options[func.selectedIndex].text;
+    atual = `${nome} às ${horario.value}`;
+
+    document.getElementById("resultado").innerHTML =
+      `✅ Agendado com <br><strong>${atual}</strong>`;
+
+    adicionarHistorico(`Agendado: ${atual}`);
+  } else {
+    document.getElementById("resultado").innerHTML =
+      "⚠️ Selecione funcionário e horário.";
+  }
+}
+
+// CANCELAR
+function cancelar() {
+  if (atual) {
+    adicionarHistorico(`Cancelado: ${atual}`);
+    document.getElementById("resultado").innerHTML =
+      "❌ Agendamento cancelado.";
+    atual = null;
+  } else {
+    document.getElementById("resultado").innerHTML =
+      "⚠️ Nenhum agendamento ativo.";
+  }
+}
+
+// HISTÓRICO
+function adicionarHistorico(texto) {
+  const lista = document.getElementById("historico");
+  const item = document.createElement("li");
+  item.textContent = texto;
+  lista.appendChild(item);
+  salvar();
+}
+
+function salvar() {
+  const itens = [];
+  document.querySelectorAll("#historico li").forEach(li => {
+    itens.push(li.textContent);
+  });
+  localStorage.setItem("historico", JSON.stringify(itens));
+}
+
+function carregar() {
+  const dados = JSON.parse(localStorage.getItem("historico")) || [];
+  const lista = document.getElementById("historico");
+
+  dados.forEach(texto => {
+    const item = document.createElement("li");
+    item.textContent = texto;
+    lista.appendChild(item);
+  });
+}
+
+carregar();
+</script>
+
+</body>
+</html>
