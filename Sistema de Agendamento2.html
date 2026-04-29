@@ -1,241 +1,286 @@
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
-<meta charset="UTF-8">
-<title>Agendamento Escolar</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Imsil Agenda | Painel Escolar</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --azul: #0d6efd;
+            --azul-claro: #4dabf7;
+            --cinza: #64748b;
+            --fundo: #f8fafc;
+            --sucesso: #10b981;
+            --perigo: #ef4444;
+            --alerta: #f59e0b;
+        }
 
-<style>
-:root {
-  --azul: #0d6efd;
-  --azul-claro: #4dabf7;
-  --cinza: #6c757d;
-}
+        * { box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background: linear-gradient(135deg, var(--azul), var(--azul-claro)); margin: 0; display: flex; height: 100vh; overflow: hidden; }
 
-body {
-  font-family: Arial, sans-serif;
-  background: linear-gradient(135deg, var(--azul), var(--azul-claro));
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100vh;
-  margin: 0;
-}
+        /* LOGIN */
+        #tela-login { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, var(--azul), var(--azul-claro)); z-index: 3000; display: flex; justify-content: center; align-items: center; transition: 0.6s; }
+        .login-card { background: white; width: 400px; padding: 40px; border-radius: 28px; box-shadow: 0 25px 50px rgba(0,0,0,0.2); text-align: center; }
+        .login-tabs { display: flex; background: #f1f5f9; padding: 5px; border-radius: 14px; margin-bottom: 20px; }
+        .login-tabs button { flex: 1; border: none; padding: 10px; border-radius: 10px; cursor: pointer; font-weight: 600; color: var(--cinza); background: transparent; }
+        .login-tabs button.active { background: white; color: var(--azul); }
 
-/* CARD PRINCIPAL */
-.app {
-  background: #fff;
-  padding: 25px;
-  border-radius: 20px;
-  width: 360px;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-  animation: entrada 0.4s ease;
-}
+        /* SIDEBAR */
+        .sidebar { width: 260px; background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(12px); color: white; display: flex; flex-direction: column; padding: 30px 20px; border-right: 1px solid rgba(255, 255, 255, 0.2); }
+        .logo { font-size: 22px; font-weight: 800; margin-bottom: 40px; text-align: center; }
+        .nav-item { padding: 14px 18px; border-radius: 14px; cursor: pointer; margin-bottom: 8px; transition: 0.3s; font-weight: 600; color: rgba(255,255,255,0.7); display: flex; align-items: center; gap: 12px; }
+        .nav-item:hover, .nav-item.active { background: white; color: var(--azul); }
+        .btn-logout { margin-top: auto; padding: 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.1); color: white; cursor: pointer; font-weight: 600; text-align: center; }
 
-@keyframes entrada {
-  from {opacity: 0; transform: translateY(20px);}
-  to {opacity: 1;}
-}
+        /* CONTEÚDO */
+        .main-content { flex: 1; background: var(--fundo); margin: 15px; border-radius: 32px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
+        .top-bar { padding: 20px 40px; background: white; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f1f5f9; }
+        .view-content { padding: 40px; overflow-y: auto; flex: 1; }
 
-h2 {
-  text-align: center;
-  color: var(--azul);
-}
+        /* PAINEL */
+        .card { background: white; padding: 25px; border-radius: 20px; border: 1px solid #f1f5f9; box-shadow: 0 4px 6px rgba(0,0,0,0.02); margin-bottom: 25px; }
+        .grid-painel { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 30px; }
+        .widget { background: white; padding: 20px; border-radius: 20px; border-left: 6px solid var(--azul); box-shadow: 0 4px 6px rgba(0,0,0,0.02); }
+        .widget h4 { margin: 0; color: var(--cinza); font-size: 12px; text-transform: uppercase; }
+        .widget p { margin: 10px 0 0; font-size: 24px; font-weight: 800; color: #1e293b; }
 
-/* CAMPOS */
-label {
-  display: block;
-  margin-top: 12px;
-  font-weight: bold;
-}
+        /* FORMULÁRIOS */
+        label { display: block; margin-top: 15px; font-weight: 700; color: #475569; font-size: 11px; text-transform: uppercase; }
+        input, select { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #e2e8f0; margin-top: 8px; background: #f8fafc; outline: none; }
+        .btn-acao { background: var(--azul); color: white; border: none; padding: 14px; border-radius: 14px; font-weight: 700; cursor: pointer; width: 100%; transition: 0.3s; }
+       
+        .grid-horarios { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 8px; margin-top: 12px; }
+        .slot { padding: 10px; border: 2px solid #f1f5f9; border-radius: 10px; text-align: center; cursor: pointer; font-weight: 700; font-size: 12px; color: var(--cinza); transition: 0.2s; }
+        .slot.fixado { background: var(--sucesso); color: white; border-color: var(--sucesso); }
+        .slot.disponivel { border-color: var(--sucesso); color: var(--sucesso); }
+        .slot.selecionado { background: var(--azul); color: white; border-color: var(--azul); }
 
-select {
-  width: 100%;
-  padding: 10px;
-  border-radius: 10px;
-  border: 1px solid #ccc;
-  margin-top: 5px;
-  transition: 0.3s;
-}
-
-select:focus {
-  border-color: var(--azul);
-  box-shadow: 0 0 5px rgba(13,110,253,0.4);
-  outline: none;
-}
-
-/* BOTÕES */
-button {
-  width: 100%;
-  padding: 12px;
-  margin-top: 10px;
-  border: none;
-  border-radius: 10px;
-  font-size: 15px;
-  cursor: pointer;
-  transition: 0.3s;
-}
-
-.btn-agendar {
-  background: var(--azul);
-  color: white;
-}
-
-.btn-agendar:hover {
-  background: #0b5ed7;
-  transform: scale(1.03);
-}
-
-.btn-cancelar {
-  background: var(--cinza);
-  color: white;
-}
-
-.btn-cancelar:hover {
-  background: #5c636a;
-  transform: scale(1.03);
-}
-
-/* RESULTADO */
-.resultado {
-  margin-top: 15px;
-  font-weight: bold;
-  text-align: center;
-  color: var(--azul);
-  min-height: 40px;
-}
-
-/* HISTÓRICO */
-.historico {
-  margin-top: 15px;
-  background: #eef4ff;
-  padding: 10px;
-  border-radius: 10px;
-  max-height: 140px;
-  overflow-y: auto;
-}
-
-li {
-  font-size: 14px;
-  margin-bottom: 5px;
-}
-</style>
+        .hidden { display: none; }
+        .item-agenda { background: white; padding: 15px; border-radius: 12px; margin-bottom: 10px; border-left: 5px solid var(--azul); display: flex; justify-content: space-between; align-items: center; }
+    </style>
 </head>
-
 <body>
 
-<div class="app">
-  <h2>📅 Agendamento Escolar</h2>
+    <!-- TELA DE LOGIN -->
+    <div id="tela-login">
+        <div class="login-card">
+            <h2>Imsil Agenda</h2>
+            <div class="login-tabs">
+                <button id="tab-res" class="active" onclick="trocarLogin('responsavel')">Pais</button>
+                <button id="tab-equ" onclick="trocarLogin('escola')">Equipe</button>
+            </div>
+            <input type="text" id="login-nome" placeholder="Seu Nome Completo">
+            <div id="campos-resp">
+                <input type="text" id="user-resp" placeholder="WhatsApp" style="margin-top:10px;">
+            </div>
+            <div id="campos-equipe" class="hidden">
+                <input type="text" id="user-equipe" placeholder="RG do Professor" style="margin-top:10px;">
+            </div>
+            <button class="btn-acao" style="margin-top: 25px;" onclick="logar()">Acessar Painel</button>
+        </div>
+    </div>
 
-  <label>👤 Funcionário</label>
-  <select id="funcionario" onchange="mostrarHorarios()">
-    <option value="">Selecione</option>
-    <option value="joao">Professor João</option>
-    <option value="maria">Diretora Maria</option>
-    <option value="lucas">Coordenador Lucas</option>
-  </select>
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="logo">Imsil Agenda 📅</div>
+        <div class="nav-item active" onclick="navegar('aba-home')">📊 Painel Geral</div>
+        <div class="nav-item" onclick="navegar('aba-avisos')">📢 Mural de Avisos</div>
+        <div id="menu-agendar" class="nav-item" onclick="navegar('aba-agendar')">📅 Agendar Reunião</div>
+        <div id="menu-dispo" class="nav-item hidden" onclick="navegar('aba-dispo')">⚙️ Horários da Equipe</div>
+        <div class="nav-item" onclick="navegar('aba-historico')">📜 Histórico</div>
+        <button class="btn-logout" onclick="location.reload()">🚪 Encerrar Sessão</button>
+    </aside>
 
-  <label>⏰ Horário</label>
-  <select id="horarios"></select>
+    <main class="main-content">
+        <div class="top-bar">
+            <div id="user-nome">Olá, <b>Visitante</b></div>
+            <div id="label-perfil" style="background: #e0e7ff; color: var(--azul); padding: 6px 14px; border-radius: 10px; font-size: 11px; font-weight: 800;">RESPONSÁVEL</div>
+        </div>
 
-  <button class="btn-agendar" onclick="agendar()">✔ Agendar</button>
-  <button class="btn-cancelar" onclick="cancelar()">✖ Cancelar</button>
+        <div class="view-content">
+           
+            <!-- PAINEL COM INFORMAÇÕES -->
+            <div id="aba-home" class="tab-view">
+                <h2 id="titulo-boas-vindas">Painel de Controle</h2>
+               
+                <div class="grid-painel">
+                    <div class="widget" style="border-color: var(--azul);">
+                        <h4>Reuniões Ativas</h4>
+                        <p id="cont-agendas">0</p>
+                    </div>
+                    <div class="widget" style="border-color: var(--alerta);">
+                        <h4>Avisos da Escola</h4>
+                        <p>2</p>
+                    </div>
+                    <div class="widget" style="border-color: var(--sucesso);">
+                        <h4>Status</h4>
+                        <p style="font-size: 16px;">Conectado ✅</p>
+                    </div>
+                </div>
 
-  <div class="resultado" id="resultado"></div>
+                <div class="card">
+                    <h3>Resumo de Agendamentos</h3>
+                    <div id="dash-lista">Aguardando novos registros...</div>
+                </div>
+            </div>
 
-  <div class="historico">
-    <strong>📜 Histórico:</strong>
-    <ul id="historico"></ul>
-  </div>
-</div>
+            <!-- MURAL -->
+            <div id="aba-avisos" class="tab-view hidden">
+                <h2>Mural de Avisos</h2>
+                <div class="card" style="border-left: 5px solid var(--alerta);">
+                    <h4 style="margin:0; color:var(--alerta);">📢 Comunicado Importante</h4>
+                    <p style="font-size: 14px; color: var(--cinza);">O portal Imsil Agenda agora permite que você selecione motivos específicos para suas reuniões.</p>
+                </div>
+            </div>
 
-<script>
-const dados = {
-  joao: ["10:00", "14:00"],
-  maria: ["09:00", "13:00"],
-  lucas: ["11:00", "15:00"]
-};
+            <!-- DISPONIBILIDADE EQUIPE -->
+            <div id="aba-dispo" class="tab-view hidden">
+                <h2>Gestão de Horários - Equipe</h2>
+                <div class="card">
+                    <h3>Prof. João (Matemática)</h3>
+                    <div id="grid-Joao" class="grid-horarios"></div>
+                    <button class="btn-acao" style="width:auto; margin-top:15px; padding:10px 20px;" onclick="salvarDispo('Prof. João')">Salvar Agenda</button>
+                </div>
+                <div class="card">
+                    <h3>Diretora Maria</h3>
+                    <div id="grid-Maria" class="grid-horarios"></div>
+                    <button class="btn-acao" style="width:auto; margin-top:15px; padding:10px 20px;" onclick="salvarDispo('Diretora Maria')">Salvar Agenda</button>
+                </div>
+            </div>
 
-let atual = null;
+            <!-- AGENDAMENTO -->
+            <div id="aba-agendar" class="tab-view hidden">
+                <div class="card" style="max-width: 600px; margin: auto;">
+                    <h2>Novo Agendamento</h2>
+                    <label>Professor / Coordenador</label>
+                    <select id="sel-prof" onchange="carregarDispoPai()">
+                        <option value="">Escolher...</option>
+                        <option value="Prof. João">Prof. João</option>
+                        <option value="Diretora Maria">Diretora Maria</option>
+                        <option value="Coord. Lucas">Coord. Lucas</option>
+                    </select>
+                    <label>Motivo</label>
+                    <select id="motivo" onchange="toggleOutro()">
+                        <option>Dúvida Pedagógica</option>
+                        <option>Comportamento</option>
+                        <option>Atestado</option>
+                        <option value="Outro">Outro motivo</option>
+                    </select>
+                    <div id="campo-outro" class="hidden">
+                        <label>Especifique o motivo</label>
+                        <input type="text" id="input-outro" placeholder="Descreva aqui...">
+                    </div>
+                    <label>Nome do Aluno</label>
+                    <input type="text" id="aluno-nome" placeholder="Nome Completo">
+                    <label>Horários Livres:</label>
+                    <div id="grid-pai" class="grid-horarios"></div>
+                    <button class="btn-acao" style="margin-top: 25px;" onclick="finalizar()">Confirmar Agendamento</button>
+                </div>
+            </div>
 
-// MOSTRAR HORÁRIOS
-function mostrarHorarios() {
-  const funcionario = document.getElementById("funcionario").value;
-  const select = document.getElementById("horarios");
+            <div id="aba-historico" class="tab-view hidden">
+                <h2>Histórico</h2>
+                <div id="lista-historico"></div>
+            </div>
+        </div>
+    </main>
 
-  select.innerHTML = "";
+    <script>
+        let perfilAtual = 'responsavel';
+        let agendamentos = JSON.parse(localStorage.getItem('imsil_v10_db')) || [];
+        let dispoDB = JSON.parse(localStorage.getItem('imsil_v10_dispo')) || { "Prof. João": ["08:00", "09:00"], "Diretora Maria": ["14:00"], "Coord. Lucas": ["10:00"] };
+        const slots = ["08:00", "09:00", "10:00", "11:00", "14:00", "15:00", "16:00", "17:00"];
 
-  if (dados[funcionario]) {
-    dados[funcionario].forEach(h => {
-      const option = document.createElement("option");
-      option.value = h;
-      option.text = h;
-      select.add(option);
-    });
-  }
-}
+        function trocarLogin(t) {
+            perfilAtual = t;
+            document.getElementById('tab-res').classList.toggle('active', t === 'responsavel');
+            document.getElementById('tab-equ').classList.toggle('active', t === 'escola');
+            document.getElementById('campos-resp').classList.toggle('hidden', t === 'escola');
+            document.getElementById('campos-equipe').classList.toggle('hidden', t === 'responsavel');
+        }
 
-// AGENDAR
-function agendar() {
-  const func = document.getElementById("funcionario");
-  const horario = document.getElementById("horarios");
+        function logar() {
+            const n = document.getElementById('login-nome').value;
+            if(!n) return alert("Por favor, digite seu nome.");
+            document.getElementById('tela-login').style.transform = "translateY(-100%)";
+            document.getElementById('user-nome').innerHTML = `Olá, <b>${n}</b>`;
+            document.getElementById('titulo-boas-vindas').innerHTML = `Olá, ${n}! 👋`;
+            document.getElementById('label-perfil').innerText = perfilAtual === 'escola' ? 'EQUIPE IMSIL' : 'RESPONSÁVEL';
+            document.getElementById('menu-agendar').classList.toggle('hidden', perfilAtual === 'escola');
+            document.getElementById('menu-dispo').classList.toggle('hidden', perfilAtual === 'responsavel');
+            navegar('aba-home');
+        }
 
-  if (func.value && horario.value) {
-    const nome = func.options[func.selectedIndex].text;
-    atual = `${nome} às ${horario.value}`;
+        function navegar(id) {
+            document.querySelectorAll('.tab-view').forEach(v => v.classList.add('hidden'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById(id).classList.remove('hidden');
+            if(id === 'aba-dispo') carregarGrades();
+            renderListas();
+        }
 
-    document.getElementById("resultado").innerHTML =
-      `✅ Agendado com <br><strong>${atual}</strong>`;
+        function carregarGrades() {
+            ["Joao", "Maria"].forEach(nome => {
+                const grid = document.getElementById(`grid-${nome}`);
+                if(grid) {
+                    grid.innerHTML = '';
+                    const key = nome === "Joao" ? "Prof. João" : "Diretora Maria";
+                    const minha = dispoDB[key] || [];
+                    slots.forEach(h => {
+                        const d = document.createElement('div');
+                        d.className = `slot ${minha.includes(h) ? 'fixado' : ''}`;
+                        d.innerText = h;
+                        d.onclick = () => d.classList.toggle('fixado');
+                        grid.appendChild(d);
+                    });
+                }
+            });
+        }
 
-    adicionarHistorico(`Agendado: ${atual}`);
-  } else {
-    document.getElementById("resultado").innerHTML =
-      "⚠️ Selecione funcionário e horário.";
-  }
-}
+        function salvarDispo(key) {
+            const idGrid = key.includes("João") ? "Joao" : "Maria";
+            const list = [];
+            document.querySelectorAll(`#grid-${idGrid} .fixado`).forEach(e => list.push(e.innerText));
+            dispoDB[key] = list;
+            localStorage.setItem('imsil_v10_dispo', JSON.stringify(dispoDB));
+            alert(`Agenda de ${key} atualizada!`);
+        }
 
-// CANCELAR
-function cancelar() {
-  if (atual) {
-    adicionarHistorico(`Cancelado: ${atual}`);
-    document.getElementById("resultado").innerHTML =
-      "❌ Agendamento cancelado.";
-    atual = null;
-  } else {
-    document.getElementById("resultado").innerHTML =
-      "⚠️ Nenhum agendamento ativo.";
-  }
-}
+        function carregarDispoPai() {
+            const p = document.getElementById('sel-prof').value;
+            const grid = document.getElementById('grid-pai');
+            grid.innerHTML = '';
+            if(!p || !dispoDB[p]) return;
+            dispoDB[p].forEach(h => {
+                const d = document.createElement('div');
+                d.className = 'slot disponivel'; d.innerText = h;
+                d.onclick = () => { document.querySelectorAll('#grid-pai .slot').forEach(s => s.classList.remove('selecionado')); d.classList.add('selecionado'); window.horaSel = h; };
+                grid.appendChild(d);
+            });
+        }
 
-// HISTÓRICO
-function adicionarHistorico(texto) {
-  const lista = document.getElementById("historico");
-  const item = document.createElement("li");
-  item.textContent = texto;
-  lista.appendChild(item);
-  salvar();
-}
+        function finalizar() {
+            const p = document.getElementById('sel-prof').value;
+            const a = document.getElementById('aluno-nome').value;
+            let m = document.getElementById('motivo').value;
+            if(m === 'Outro') m = document.getElementById('input-outro').value;
+            if(!p || !a || !window.horaSel) return alert("Preencha todos os campos!");
+            agendamentos.unshift({ id: Date.now(), prof: p, aluno: a, motivo: m, hora: window.horaSel, status: 'Confirmado' });
+            localStorage.setItem('imsil_v10_db', JSON.stringify(agendamentos));
+            alert("Agendamento Confirmado!"); navegar('aba-home');
+        }
 
-function salvar() {
-  const itens = [];
-  document.querySelectorAll("#historico li").forEach(li => {
-    itens.push(li.textContent);
-  });
-  localStorage.setItem("historico", JSON.stringify(itens));
-}
+        function renderListas() {
+            const html = agendamentos.map(a => `<div class="item-agenda"><div><strong style="color:var(--azul)">${a.hora}</strong> - ${a.prof}<br><small>Aluno: ${a.aluno}</small><br><span style="font-size:11px; background:#f1f5f9; padding:2px 8px; border-radius:6px; color:var(--cinza);">📌 ${a.motivo}</span></div><span style="font-size:11px; font-weight:800; color:var(--sucesso)">CONFIRMADO</span></div>`).join('');
+            const hist = document.getElementById('lista-historico');
+            const dash = document.getElementById('dash-lista');
+            if(hist) hist.innerHTML = html || "Nenhum histórico.";
+            if(dash) dash.innerHTML = html || "Aguardando novos agendamentos...";
+            document.getElementById('cont-agendas').innerText = agendamentos.length;
+        }
 
-function carregar() {
-  const dados = JSON.parse(localStorage.getItem("historico")) || [];
-  const lista = document.getElementById("historico");
-
-  dados.forEach(texto => {
-    const item = document.createElement("li");
-    item.textContent = texto;
-    lista.appendChild(item);
-  });
-}
-
-carregar();
-</script>
-
+        function toggleOutro() { document.getElementById('campo-outro').classList.toggle('hidden', document.getElementById('motivo').value !== 'Outro'); }
+    </script>
 </body>
 </html>
