@@ -1,46 +1,26 @@
-📚 Sistema de Agendamento Escolar
+📅 Agendamento Imsil
 
-   📌 Descrição
+📌 Descrição
+Este projeto é um sistema avançado de agendamento escolar desenvolvido com foco em experiência do usuário (UX). Utilizando HTML e JavaScript, ele permite que pais e responsáveis gerenciem atendimentos de forma digital, enquanto a equipe escolar organiza sua disponibilidade de maneira automatizada e profissional.
 
-Este projeto é um sistema simples de agendamento escolar, desenvolvido em HTML e JavaScript.
-Ele permite que alunos ou responsáveis visualizem horários disponíveis e agendem atendimentos com professores, diretores ou coordenadores.
+📌 Objetivo 
+Otimizar a comunicação entre a família e a instituição de ensino, eliminando conflitos de horários e garantindo que o tempo de atendimento de professores, diretores e coordenadores seja aproveitado com máxima eficiência.
 
+📌 Funcionalidades
+Acesso Dual: Login personalizado para Responsáveis e para a Equipe Imsil.
+Gestão de Perfis: Seleção de profissionais específicos (Professor, Diretor ou Coordenador).
+Grade Disponível: Visualização em tempo real dos horários liberados pela equipe.
+Agendamento Estruturado: Realização de reservas com seleção de motivos (Pedagógico, Comportamento, Atestado ou Outros).
+Controle de Sessão: Opção de encerramento de conta para segurança dos dados.Painel e Histórico: Visualização completa das ações realizadas e resumo no Painel Geral.
 
-  📌 Objetivo
+📌 Como executar
+Baixe ou copie o código completo do projeto.
+Cole o conteúdo em um arquivo com o nome: imsil_agenda.html.
+Abra o arquivo em qualquer navegador moderno (Chrome, Edge ou Firefox).
 
-Facilitar a comunicação entre alunos/responsáveis e a escola, organizando os horários de atendimento e evitando confusão ou perda de tempo.
+📌 Como funciona
+O sistema é estruturado de forma leve e independente:HTML & CSS: Responsáveis pela estrutura e pelo visual Premium (barra lateral de vidro e design responsivo).
+JavaScript: Gerencia toda a lógica de alternância de perfis, validação de login e sincronização de horários.Armazenamento: Os dados são mantidos de forma persistente no navegador (LocalStorage), garantindo que os agendamentos não se percam.
 
-
-  📌 Funcionalidades
-
-- Selecionar um funcionário (professor, diretor ou coordenador)
-- Visualizar horários disponíveis
-- Realizar agendamento
-- Cancelar agendamento
-- Visualizar histórico de ações realizadas
-
-
-
-  📌 Como executar
-
-1. Baixe ou copie o código do projeto
-2. Cole em um arquivo com o nome: "agendamento.html"
-3. Abra o arquivo em qualquer navegador (Google Chrome, Edge, etc.)
-
-
-
-  📌 Como funciona
-
-O sistema utiliza:
-
-- HTML → para estrutura da página
-- JavaScript → para lógica e interações
-
-Os dados (funcionários e horários) são armazenados em uma lista dentro do código, e o usuário interage através de seleções e botões.
-
-
- 📌 Usuário alvo
-
-Alunos e responsáveis que desejam agendar atendimentos com a escola de forma prática e organizada.
-
-
+📌 Usuário alvo
+Responsáveis que buscam agilidade no contato com a escola e profissionais da Equipe Imsil que precisam de uma ferramenta moderna para organizar seus horários de atendimento.
