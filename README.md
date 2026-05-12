@@ -4,9 +4,11 @@
 
 Este projeto é um sistema avançado de agendamento escolar desenvolvido com foco em experiência do usuário (UX). Utilizando HTML e JavaScript, ele permite que pais e responsáveis gerenciem atendimentos de forma digital, enquanto a equipe escolar organiza sua disponibilidade de maneira automatizada e profissional.
 
+
 📌 Objetivo 
 
 Otimizar a comunicação entre a família e a instituição de ensino, eliminando conflitos de horários e garantindo que o tempo de atendimento de professores, diretores e coordenadores seja aproveitado com máxima eficiência.
+
 
 📌 Funcionalidades
 
@@ -32,6 +34,7 @@ Cole o conteúdo em um arquivo com o nome: imsil_agenda.html.
 Abra o arquivo em qualquer navegador moderno (Chrome, Edge ou Firefox).
 
 
+
 📌 Como funciona
 
 O sistema é estruturado de forma leve e independente: 
@@ -43,4 +46,5 @@ JavaScript: Gerencia toda a lógica de alternância de perfis, validação de lo
 Armazenamento: Os dados são mantidos de forma persistente no navegador (LocalStorage), garantindo que os agendamentos não se percam.
 
 📌 Usuário alvo
+
 Responsáveis que buscam agilidade no contato com a escola e profissionais da Equipe Imsil que precisam de uma ferramenta moderna para organizar seus horários de atendimento.
